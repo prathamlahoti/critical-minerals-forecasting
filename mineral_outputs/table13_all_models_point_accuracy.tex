@@ -1,0 +1,80 @@
+\begin{longtable}{llrrrrl}
+\toprule
+Target & Model & RMSE & MAE & MAPE & sMAPE & Type \\
+\midrule
+\endfirsthead
+\toprule
+Target & Model & RMSE & MAE & MAPE & sMAPE & Type \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{Continued on next page} \\
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+\rowcolor[gray]{0.92}002460.SZ & Proposed (VMD-Entropy-LASSO) & 0.1995 & 0.1459 & 2.4031 & 2.3964 & Proposed \\
+\rowcolor[gray]{0.97}002460.SZ & ARIMA & 0.1962 & 0.1296 & 2.0261 & 2.0310 & Single \\
+002460.SZ & SVR & 0.1970 & 0.1320 & 2.0599 & 2.0609 & Single \\
+002460.SZ & MLP & 0.2023 & 0.1373 & 2.1492 & 2.1475 & Single \\
+002460.SZ & RF (Random Forest) & 0.2368 & 0.1656 & 2.5417 & 2.5254 & Single \\
+002460.SZ & ELM & 0.2580 & 0.1608 & 2.4516 & 2.4373 & Single \\
+002460.SZ & LSTM (single) & 2.2616 & 1.5839 & 21.0136 & 24.4998 & Single \\
+002460.SZ & ES (Exponential Smoothing) & 5.0357 & 4.5934 & 90.8729 & 56.9775 & Single \\
+\rowcolor[gray]{0.92}2899.HK & Proposed (VMD-Entropy-LASSO) & 0.1156 & 0.0744 & 2.7947 & 2.7949 & Proposed \\
+\rowcolor[gray]{0.97}2899.HK & ARIMA & 0.0772 & 0.0490 & 1.8628 & 1.8622 & Single \\
+2899.HK & MLP & 0.2041 & 0.1133 & 3.4704 & 3.3737 & Single \\
+2899.HK & ES (Exponential Smoothing) & 1.2114 & 0.7221 & 21.5908 & 26.5682 & Single \\
+2899.HK & RF (Random Forest) & 1.3352 & 0.7983 & 23.0989 & 30.0669 & Single \\
+2899.HK & ELM & 1.4184 & 0.7841 & 21.3621 & 29.0042 & Single \\
+2899.HK & SVR & 1.6764 & 1.1233 & 35.2758 & 50.1972 & Single \\
+2899.HK & LSTM (single) & 2.1613 & 1.8673 & 73.1189 & 116.4874 & Single \\
+\rowcolor[gray]{0.92}AAL.L & Proposed (VMD-Entropy-LASSO) & 0.8186 & 0.6212 & 2.0786 & 2.0740 & Proposed \\
+\rowcolor[gray]{0.97}AAL.L & ARIMA & 0.7837 & 0.5627 & 1.8500 & 1.8491 & Single \\
+AAL.L & SVR & 0.7868 & 0.5672 & 1.8704 & 1.8703 & Single \\
+AAL.L & MLP & 0.8104 & 0.5892 & 1.9546 & 1.9472 & Single \\
+AAL.L & RF (Random Forest) & 0.8382 & 0.6144 & 2.0267 & 2.0268 & Single \\
+AAL.L & ELM & 0.8466 & 0.5987 & 1.9917 & 1.9958 & Single \\
+AAL.L & LSTM (single) & 6.0390 & 4.1264 & 12.0970 & 13.1576 & Single \\
+AAL.L & ES (Exponential Smoothing) & 6.5906 & 4.7429 & 15.3541 & 15.1178 & Single \\
+\rowcolor[gray]{0.92}ALB & Proposed (VMD-Entropy-LASSO) & 6.2952 & 4.6606 & 4.0435 & 3.9987 & Proposed \\
+\rowcolor[gray]{0.97}ALB & ARIMA & 4.2976 & 3.1049 & 2.6449 & 2.6380 & Single \\
+ALB & MLP & 4.4681 & 3.2430 & 2.7529 & 2.7366 & Single \\
+ALB & SVR & 4.5340 & 3.2695 & 2.7580 & 2.7401 & Single \\
+ALB & RF (Random Forest) & 4.6997 & 3.4386 & 2.9110 & 2.8972 & Single \\
+ALB & ELM & 4.9958 & 3.5367 & 2.9575 & 2.9488 & Single \\
+ALB & LSTM (single) & 45.9224 & 34.8669 & 27.5900 & 28.3968 & Single \\
+ALB & ES (Exponential Smoothing) & 129.6761 & 118.5823 & 128.7759 & 69.2575 & Single \\
+\rowcolor[gray]{0.92}BHP.AX & Proposed (VMD-Entropy-LASSO) & 0.5021 & 0.3663 & 1.2591 & 1.2599 & Proposed \\
+\rowcolor[gray]{0.97}BHP.AX & ARIMA & 0.4694 & 0.3541 & 1.2299 & 1.2296 & Single \\
+BHP.AX & MLP & 0.5415 & 0.3688 & 1.2717 & 1.2686 & Single \\
+BHP.AX & RF (Random Forest) & 0.6432 & 0.4121 & 1.4005 & 1.4069 & Single \\
+BHP.AX & SVR & 0.7415 & 0.4076 & 1.3652 & 1.3767 & Single \\
+BHP.AX & ELM & 0.7625 & 0.4123 & 1.3847 & 1.3992 & Single \\
+BHP.AX & ES (Exponential Smoothing) & 3.8895 & 3.2898 & 12.0562 & 11.2859 & Single \\
+BHP.AX & LSTM (single) & 5.8395 & 5.1089 & 17.1375 & 19.1224 & Single \\
+\rowcolor[gray]{0.92}FCX & Proposed (VMD-Entropy-LASSO) & 1.4698 & 1.0457 & 2.3910 & 2.3767 & Proposed \\
+\rowcolor[gray]{0.97}FCX & ARIMA & 1.1213 & 0.8019 & 1.8580 & 1.8545 & Single \\
+FCX & MLP & 1.2556 & 0.8555 & 1.9505 & 1.9421 & Single \\
+FCX & ELM & 1.8929 & 1.0745 & 2.3120 & 2.3476 & Single \\
+FCX & RF (Random Forest) & 2.3251 & 1.2675 & 2.6561 & 2.7138 & Single \\
+FCX & SVR & 3.5509 & 1.4620 & 2.8943 & 3.0570 & Single \\
+FCX & ES (Exponential Smoothing) & 7.8078 & 5.3291 & 11.2162 & 12.0632 & Single \\
+FCX & LSTM (single) & 21.2844 & 20.1744 & 45.5469 & 59.5828 & Single \\
+\rowcolor[gray]{0.92}GLEN.L & Proposed (VMD-Entropy-LASSO) & 0.1062 & 0.0822 & 1.6225 & 1.6214 & Proposed \\
+\rowcolor[gray]{0.97}GLEN.L & ARIMA & 0.1056 & 0.0784 & 1.5345 & 1.5338 & Single \\
+GLEN.L & SVR & 0.1080 & 0.0808 & 1.5756 & 1.5746 & Single \\
+GLEN.L & ELM & 0.1130 & 0.0845 & 1.6480 & 1.6469 & Single \\
+GLEN.L & MLP & 0.1160 & 0.0891 & 1.7707 & 1.7683 & Single \\
+GLEN.L & RF (Random Forest) & 0.1194 & 0.0912 & 1.7703 & 1.7717 & Single \\
+GLEN.L & ES (Exponential Smoothing) & 0.8461 & 0.6388 & 13.6757 & 12.7250 & Single \\
+GLEN.L & LSTM (single) & 1.1542 & 0.9716 & 17.6196 & 19.6325 & Single \\
+\rowcolor[gray]{0.92}RIO.AX & Proposed (VMD-Entropy-LASSO) & 1.7131 & 1.2375 & 1.4889 & 1.4936 & Proposed \\
+\rowcolor[gray]{0.97}RIO.AX & ARIMA & 1.3608 & 1.0294 & 1.2674 & 1.2676 & Single \\
+RIO.AX & MLP & 2.1723 & 1.2743 & 1.4896 & 1.4766 & Single \\
+RIO.AX & ELM & 2.4338 & 1.4047 & 1.6111 & 1.6288 & Single \\
+RIO.AX & RF (Random Forest) & 4.1905 & 2.0744 & 2.2916 & 2.3573 & Single \\
+RIO.AX & SVR & 7.9996 & 2.7056 & 2.7615 & 3.0472 & Single \\
+RIO.AX & ES (Exponential Smoothing) & 10.0464 & 7.0831 & 8.3878 & 8.5243 & Single \\
+RIO.AX & LSTM (single) & 21.3337 & 19.0616 & 22.7389 & 26.1011 & Single \\
+\end{longtable}

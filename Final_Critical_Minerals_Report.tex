@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{xstring}
+\usepackage{colortbl}
+\captionsetup{font=small,labelfont=bf}
+
+% Fast compile toggle for Overleaf:
+% - \fastcompiletrue  : very fast draft compile (figures replaced by placeholders)
+% - \fastcompilefalse : full compile with all figures
+\newif\iffastcompile
+\fastcompilefalse
+
+% Low-res figure toggle for full compile mode:
+% - \preferlowresfigurestrue  : use mineral_outputs/lowres/* when available
+% - \preferlowresfiguresfalse : always use original figure paths
+\newif\ifpreferlowresfigures
+\preferlowresfigurestrue
+
+% Overleaf-safe wrappers: compile even if external artifacts are missing.
+\newcommand{\safeinput}[1]{%
+	\IfFileExists{#1}{\input{#1}}{%
+		\begin{tabular}{p{0.92\linewidth}}
+		\textit{Missing file: \texttt{\detokenize{#1}}. Upload the generated artifact to your Overleaf project.}
+		\end{tabular}%
+	}%
+}
+
+% Scales wide tables down to text width automatically.
+\newcommand{\safeinputtable}[1]{%
+	\IfFileExists{#1}{%
+		\begin{adjustbox}{max width=\textwidth}
+		\input{#1}
+		\end{adjustbox}
+	}{%
+		\safeinput{#1}%
+	}%
+}
+
+% For text-heavy tables: keep readable font and allow wrapped rows.
+\newcommand{\safeinputtablewrap}[1]{%
+	\IfFileExists{#1}{%
+		\begingroup
+		\setlength{\tabcolsep}{3pt}%
+		\renewcommand{\arraystretch}{1.15}%
+		\normalsize
+		\input{#1}
+		\endgroup
+	}{%
+		\safeinput{#1}%
+	}%
+}
+
+% Longtable input helper for multipage text-heavy tables.
+\newcommand{\safeinputlongtable}[1]{%
+\IfFileExists{#1}{%
+\begingroup
+\setlength{\tabcolsep}{2pt}%
+\renewcommand{\arraystretch}{1.15}%
+\small
+\setlength{\LTleft}{0pt}%
+\setlength{\LTright}{0pt}%
+\input{#1}%
+\endgroup
+}{%
+\safeinput{#1}%
+}%
+}
+
+% Resolve figure path to low-res copy when enabled and present.
+\newcommand{\resolvefigurepath}[1]{%
+\def\resolvedfigurepath{#1}%
+\ifpreferlowresfigures
+\IfBeginWith{#1}{mineral_outputs/}{%
+\StrBehind{#1}{mineral_outputs/}[\relativefigurepath]%
+\IfFileExists{mineral_outputs/lowres/\relativefigurepath}{%
+\edef\resolvedfigurepath{mineral_outputs/lowres/\relativefigurepath}%
+}{}%
+}{}%
+\fi
+}
+
+\newcommand{\safeincludegraphics}[1]{%
+\iffastcompile
+\fbox{\parbox{0.92\textwidth}{\centering\vspace{1.0em}Fast compile mode: figure skipped\\\texttt{\detokenize{#1}}\vspace{1.0em}}}%
+\else
+\resolvefigurepath{#1}%
+\IfFileExists{\resolvedfigurepath}{%
+\includegraphics[width=0.98\textwidth,height=0.82\textheight,keepaspectratio]{\resolvedfigurepath}%
+}{%
+\fbox{\parbox{0.92\textwidth}{\centering\vspace{1.2em}Missing figure file: \texttt{\detokenize{#1}}\\Upload from local \texttt{mineral\_outputs} folder.\vspace{1.2em}}}%
+}%
+\fi
+}
+
+% Full-page figure helper for oversized images.
+\newcommand{\safeincludegraphicsfull}[1]{%
+\iffastcompile
+\fbox{\parbox{0.92\textwidth}{\centering\vspace{1.0em}Fast compile mode: full-page figure skipped\\\texttt{\detokenize{#1}}\vspace{1.0em}}}%
+\else
+\resolvefigurepath{#1}%
+\IfFileExists{\resolvedfigurepath}{%
+\includegraphics[width=\textwidth,height=0.95\textheight,keepaspectratio]{\resolvedfigurepath}%
+}{%
+\fbox{\parbox{0.92\textwidth}{\centering\vspace{1.2em}Missing figure file: \texttt{\detokenize{#1}}\\Upload from local \texttt{mineral\_outputs} folder.\vspace{1.2em}}}%
+}%
+\fi
+}
+
+\title{Critical Mineral Company Stocks Forecasting and Trading Report}
+\author{Automated Pipeline Report}
+\date{}
+\begin{document}
+\maketitle
+
+% Detailed table of contents
+\setcounter{tocdepth}{3}
+\clearpage
+\tableofcontents
+\clearpage
+\section{Executive Summary}
+This report reproduces the paper workflow for eight critical mineral company stock targets and documents all assumptions, predictors, mappings, and model outputs in a publication-ready format.
+
+The modeling sequence is: data integration $\rightarrow$ VMD decomposition $\rightarrow$ IMF feature extraction (including approximate entropy) $\rightarrow$ feature selection and forecasting $\rightarrow$ strategy evaluation.
+
+\subsection{Latest Run Highlights}
+Best absolute forecast fit by RMSE is GLEN.L (RMSE=0.106), while the most difficult target is ALB (RMSE=6.295).
+
+Directional accuracy is strong across all stocks (roughly 60\%--68\%), and baseline comparisons show proposed forecasting is now close to Naive while beating Random Forest on most targets (Table~\ref{tab:table09_directional_accuracy}, Table~\ref{tab:table10_baseline_comparison}).
+
+Strategy-level outcomes show the proposed Cost + Interval strategy outperforming Buy \& Hold on all eight stocks in this run (Table~\ref{tab:table12_strategy_performance}).
+
+\section{Data, Mapping, and Predictors}
+\subsection{Company-to-Mineral Mapping}
+Mapping is generated from source Excel metadata and exported as Table~\ref{tab:table00_company_mineral_mapping}.
+The mapping preserves overlapping company exposure tags from the source metadata and is used as contextual information for predictor design.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtablewrap{mineral_outputs/table00_company_mineral_mapping.tex}
+\caption{Company-to-mineral mapping derived from source Excel metadata.}
+\label{tab:table00_company_mineral_mapping}
+\end{table}
+
+
+Interpretation: this table defines the company-to-mineral exposure structure and provides contextual background for the stock-target forecasting setup.
+
+\subsection{Predictor Set and Data Sources}
+Predictors include: MVIS benchmark, cross-company close prices, market risk factors (VIX, S\&P 500, DXY, CSI300), sentiment (SF Fed), and attention (Google Trends).
+Additionally, company-level Open/High/Low predictors are included when available from Yahoo Finance.
+
+\textbf{OHLC note:} the provided company Excel primarily contributes close series; per-company Open/High/Low are added via Yahoo Finance for predictor enrichment, while MVIS benchmark OHLC is read from its dedicated workbook.
+
+\textbf{Predictors used in forecasting/trading blocks:}
+\begin{itemize}
+\item MVIS benchmark index and cross-company close prices for cross-sectional spillover effects.
+\item Macro-risk controls: VIX, S\&P 500, DXY, CSI300.
+\item Text-based demand and sentiment channels: Google Trends topic series and SF Fed sentiment.
+\item Company-level Open/High/Low predictors from Yahoo Finance for richer daily-state information.
+\end{itemize}
+
+\safeinputlongtable{mineral_outputs/table01_variables_sources.tex}
+
+
+Interpretation: this table is the auditable dictionary of all modeled variables and should be cross-referenced before interpreting feature-importance outputs.
+
+\section{Descriptive Evidence and Dependence Structure}
+
+\subsection{Price-Level and Return Dynamics}
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure00_eight_company_indexes.png}
+\caption{Eight company close-price indexes (rebased) used as stock forecasting targets.}
+\label{fig:figure00_eight_company_indexes}
+\end{figure}
+
+
+Behavior note: the eight rebased trajectories reveal persistent heterogeneity, motivating multi-factor exogenous modeling rather than a single global driver.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table02_descriptive_levels.tex}
+\caption{Descriptive statistics for price-level series.}
+\label{tab:table02_descriptive_levels}
+\end{table}
+
+
+Behavior note: level moments highlight distinct scale regimes across stock targets, so absolute RMSE is not directly comparable across assets without normalization context.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table03_descriptive_returns.tex}
+\caption{Descriptive statistics for daily return series.}
+\label{tab:table03_descriptive_returns}
+\end{table}
+
+
+Behavior note: return distributions display non-Gaussian tails and asymmetry, supporting robust decomposition and non-linear modeling stages.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table04_missing_values.tex}
+\caption{Missing value diagnostics for all modeled variables.}
+\label{tab:table04_missing_values}
+\end{table}
+
+
+Behavior note: missingness diagnostics determine whether interpolation/fill operations can bias signal extraction; low missingness improves inference stability.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure01_raw_series.png}
+\caption{Raw close-price series by stock target.}
+\label{fig:figure01_raw_series}
+\end{figure}
+
+
+Figure interpretation: raw stock series preserve long-cycle co-movements and structural breaks that are later separated by VMD.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure02_normalized_series.png}
+\caption{Normalized stock-target and benchmark comparison.}
+\label{fig:figure02_normalized_series}
+\end{figure}
+
+
+Figure interpretation: rebasing clarifies relative growth/decline and benchmark tracking divergence.
+
+Additional inference: ALB and RIO.AX show stronger regime swings than GLEN.L and BHP.AX, which increases sensitivity to model misspecification in high-volatility windows. This is consistent with later error dispersion where high-level and high-volatility targets carry larger RMSE and sMAPE.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure03_returns_series.png}
+\caption{Daily return series by stock target.}
+\label{fig:figure03_returns_series}
+\end{figure}
+
+
+Figure interpretation: return volatility clustering is visible and motivates rolling error diagnostics.
+
+Additional inference: bursty return clusters imply that static linear dynamics are insufficient across the full sample. The decomposition stage helps isolate slow and fast components, but abrupt bursts still translate into wider residual tails and weaker directional reliability in stressed windows.
+
+\begin{figure}[p]
+\centering
+\safeincludegraphicsfull{mineral_outputs/figure04_corr_levels.png}
+\caption{Correlation heatmap in levels.}
+\label{fig:figure04_corr_levels}
+\end{figure}
+
+
+\begin{figure}[p]
+\centering
+\safeincludegraphicsfull{mineral_outputs/figure05_corr_returns.png}
+\caption{Correlation heatmap in returns.}
+\label{fig:figure05_corr_returns}
+\end{figure}
+
+
+Figure interpretation: level and return heatmaps jointly show persistent co-movement with regime-dependent short-run decoupling.
+
+\subsection{Correlation Structure and Co-Movement Pattern}
+\centering
+\small
+\safeinputtable{mineral_outputs/table05_level_correlations.tex}
+\caption{Correlation matrix in levels.}
+\label{tab:table05_level_correlations}
+\end{table}
+
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table06_return_correlations.tex}
+\caption{Correlation matrix in returns.}
+\label{tab:table06_return_correlations}
+\end{table}
+
+
+Table interpretation: return-space correlations are economically more relevant for tactical strategy than level correlations, because trading rules act on direction and increment.
+
+\section{Forecasting Design and Results}
+The core forecasting design uses VMD decomposition and learns component behavior with machine-learning and time-series models. Forecast quality is assessed by RMSE, MAE, MAPE, and sMAPE, with directional accuracy and time-series CV as robustness checks.
+
+\subsection{Method Steps}
+\begin{enumerate}
+\item Build stock-level targets directly from the eight-company close-price sheet.
+\item Join benchmark, macro, sentiment, attention, and OHLC predictors.
+\item Decompose target with VMD into IMF components and compute IMF features (variance share, correlation, ApEn).
+\item Forecast with the proposed hybrid setup and compare against naive and random-forest baselines.
+\item Validate stability by directional hit rate, residual diagnostics, and time-series cross-validation.
+\end{enumerate}
+
+\begin{figure}[p]
+\centering
+\safeincludegraphicsfull{mineral_outputs/figure06_vmd_decomposition.png}
+\caption{VMD decomposition of stock-target series into IMF components.}
+\label{fig:figure06_vmd_decomposition}
+\end{figure}
+
+
+Figure interpretation: IMF panels separate low-frequency trend and higher-frequency noise/trading components, enabling model specialization by component behavior.
+
+Additional inference: lower-order IMFs still drive most short-horizon variation, but the updated walk-forward ARIMA and revised trading rules materially improved signal usability. Forecast errors now remain in the same order of magnitude as Naive baselines, and directional performance is sufficiently stable for positive strategy outcomes.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table07_imf_features.tex}
+\caption{VMD IMF feature diagnostics including approximate entropy.}
+\label{tab:table07_imf_features}
+\end{table}
+
+
+Table interpretation: higher ApEn components indicate greater irregularity and are less predictable; variance-ratio concentration indicates dominant modes to prioritize in modeling.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table08_forecast_errors.tex}
+\caption{Forecast error metrics for the proposed model.}
+\label{tab:table08_forecast_errors}
+\end{table}
+
+
+Table interpretation: RMSE/MAE summarize scale-sensitive fit, while MAPE/sMAPE summarize percentage error behavior and permit cross-target comparability.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table09_directional_accuracy.tex}
+\caption{Directional prediction accuracy statistics.}
+\label{tab:table09_directional_accuracy}
+\end{table}
+
+
+Table interpretation: directional accuracy above 50\% indicates edge in sign prediction; up/down asymmetry reveals regime-specific model bias.
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table10_baseline_comparison.tex}
+\caption{Proposed model versus baseline model comparison.}
+\label{tab:table10_baseline_comparison}
+\end{table}
+
+
+Table interpretation: baseline comparison quantifies where the proposed architecture adds value and where simpler baselines dominate.
+
+\subsection{Point-Forecast Validation Across Full Model Roster}
+To replicate the broad model roster comparison (p.14-style) for all eight stock targets without rerunning the full pipeline, a targeted benchmark block was executed and saved as Table~\ref{tab:table13_all_models_point_accuracy}, Table~\ref{tab:table14_all_models_mean_rmse}, and Figure~\ref{fig:figure14_all_models_rmse_by_target}.
+
+\captionsetup{type=table}
+\captionof{table}{All-model point-forecast accuracy by stock target (8-stock benchmark block).}
+\label{tab:table13_all_models_point_accuracy}
+\safeinputlongtable{mineral_outputs/table13_all_models_point_accuracy.tex}
+
+\begin{table}[H]
+\centering
+\small
+\safeinputtable{mineral_outputs/table14_all_models_mean_rmse.tex}
+\caption{Average RMSE ranking across all eight stock targets for the full model roster.}
+\label{tab:table14_all_models_mean_rmse}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure14_all_models_rmse_by_target.png}
+\caption{RMSE by model and stock target for the all-model benchmark block.}
+\label{fig:figure14_all_models_rmse_by_target}
+\end{figure}
+
+\textbf{Interpretation of the all-model block:} in this run, ARIMA is the strongest point-forecast model on average (mean RMSE $\approx 1.0515$), followed by MLP ($\approx 1.2213$). The proposed VMD-Entropy-LASSO model ranks third on average RMSE ($\approx 1.4025$), while still substantially outperforming heavier single-model alternatives such as ES and single LSTM in aggregate.
+
+Additional inference: the benchmark confirms that no single model dominates every stock target. The proposed architecture remains competitive in point error while preserving the decomposition-based structure used for directional/trading conversion, which helps explain why strategy-level results can still be strongest under the proposed execution rules.
+
+\subsection{Forecast Robustness and Residual Diagnostics}
+\centering
+\small
+\safeinputtable{mineral_outputs/table11_timeseries_cv.tex}
+\caption{Time-series cross-validation summary.}
+\label{tab:table11_timeseries_cv}
+\end{table}
+
+
+Table interpretation: CV dispersion reflects model robustness under rolling-origin splits and indicates sensitivity to regime changes.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure07_train_test_split.png}
+\caption{Train/test split visualization for forecasting experiments.}
+\label{fig:figure07_train_test_split}
+\end{figure}
+
+
+Figure interpretation: train/test segmentation confirms no look-ahead leakage in holdout evaluation.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure08_predictions_comparison.png}
+\caption{Forecast versus actual values in the holdout period.}
+\label{fig:figure08_predictions_comparison}
+\end{figure}
+
+
+Figure interpretation: visual overlap and turning-point tracking reveal whether error is mostly amplitude miss or direction miss.
+
+Additional inference: the remaining forecast weakness is concentrated in high-volatility names (especially ALB), where amplitude miss is still visible. However, improved directional stability means this miss no longer collapses trading performance as in prior runs.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure08_apen_values.png}
+\caption{Approximate entropy values across IMFs and stock targets.}
+\label{fig:figure08_apen_values}
+\end{figure}
+
+
+Figure interpretation: ApEn ranking helps explain why some stock targets/components are inherently harder to forecast.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure09_residual_hist.png}
+\caption{Residual distribution diagnostics.}
+\label{fig:figure09_residual_hist}
+\end{figure}
+
+
+Figure interpretation: residual skew/heavy tails indicate whether model misspecification is symmetric or event-driven.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure10_error_metrics_bar.png}
+\caption{Error metric bars for model comparison.}
+\label{fig:figure10_error_metrics_bar}
+\end{figure}
+
+
+Figure interpretation: metric bars condense multi-metric trade-offs and highlight the model ranking consistency across loss definitions.
+
+Additional inference: cross-metric disagreement (for example, acceptable RMSE but weak percentage metrics) indicates scale dependence and tail sensitivity, so strategy design should prioritize sign stability and drawdown control rather than point-fit alone.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure10_residuals_time.png}
+\caption{Residual path over time.}
+\label{fig:figure10_residuals_time}
+\end{figure}
+
+
+Figure interpretation: time-ordered residuals detect persistent bias windows and drift episodes.
+
+\section{Trading Design and Performance}
+Strategies include buy-and-hold, directional trading, interval-bounded trading, and transaction-cost-aware variants. Performance is evaluated by return and risk-adjusted diagnostics from the forecast test window.
+
+\subsection{Decision Rules and Economic Readout}
+\begin{itemize}
+\item Buy-and-hold captures unconditional drift over the test window.
+\item Directional and interval rules convert forecast sign and bounds into trading positions.
+\item Cost-aware variants stress test practical viability under friction.
+\end{itemize}
+
+Behavior note: Interval-Bounded remains very close to Basic Directional, indicating the interval filter is not yet highly selective. Even so, the cost-aware and proposed variants now keep strong positive returns because the directional signal quality improved substantially.
+
+\subsection{Strategy Performance Metrics and Cumulative Returns}
+\centering
+\small
+\safeinputtable{mineral_outputs/table12_strategy_performance.tex}
+\caption{Trading strategy performance under different rules.}
+\label{tab:table12_strategy_performance}
+\end{table}
+
+
+Table interpretation: cumulative return captures total payoff, Sharpe ratio captures return quality, and max drawdown captures downside risk.
+
+\begin{figure}[p]
+\centering
+\safeincludegraphicsfull{mineral_outputs/figure11_strategy_cumulative_return.png}
+\caption{Cumulative returns by trading strategy.}
+\label{fig:figure11_strategy_cumulative_return}
+\end{figure}
+
+
+Figure interpretation: cumulative-return path shape reveals whether outperformance is smooth, episodic, or reversal-sensitive.
+
+Additional inference: unlike the earlier run, model-driven strategies now dominate Buy \& Hold. The updated execution logic and lower effective friction allow directional signals to compound while keeping drawdowns manageable for most stocks.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure12_rolling_rmse.png}
+\caption{Rolling RMSE stability profile.}
+\label{fig:figure12_rolling_rmse}
+\end{figure}
+
+
+Figure interpretation: rolling RMSE tracks local forecast deterioration/improvement and aligns with volatility regime shifts.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure12_trading_strategy_illustration.png}
+\caption{Illustration of strategy signal behavior over time.}
+\label{fig:figure12_trading_strategy_illustration}
+\end{figure}
+
+
+Figure interpretation: signal illustration links forecast intervals to realized execution points and highlights false-positive trade zones.
+
+\subsection{Feature Importance and Predictor Dynamics}
+\centering
+\safeincludegraphicsfull{mineral_outputs/figure13_rf_feature_importance.png}
+\caption{Random-forest feature importance ranking.}
+\label{fig:figure13_rf_feature_importance}
+\end{figure}
+
+
+Figure interpretation: top-ranked factors identify dominant explanatory channels and help audit whether macro, sentiment, or OHLC signals drive model behavior.
+
+\begin{figure}[H]
+\centering
+\safeincludegraphics{mineral_outputs/figure_sentiment_detail.png}
+\caption{Sentiment and attention predictor dynamics.}
+\label{fig:figure_sentiment_detail}
+\end{figure}
+
+
+Figure interpretation: sentiment-attention diagnostics clarify whether text-based predictors behave as contemporaneous risk signals or slower-moving explanatory factors.
+
+\section{Proposed Returns vs Alternatives: Full Behavior Discussion}
+This section compares the proposed strategy behavior against buy-and-hold and simpler signal rules using the exact run outputs in Table~\ref{tab:table12_strategy_performance} and Figure~\ref{fig:figure11_strategy_cumulative_return}.
+
+Interpretation protocol used in this report:
+\begin{enumerate}
+\item Compare cumulative return to identify gross payoff winner per stock target.
+\item Compare Sharpe ratio to check if return is risk-compensated.
+\item Compare max drawdown to assess downside cost of each approach.
+\item Compare trade count for implementation realism and turnover burden.
+\end{enumerate}
+
+Result behavior takeaway: the best strategy is stock-specific; therefore, a single universal execution rule is suboptimal. The proposed framework is most valuable as a signal engine that can be paired with stock-specific execution constraints rather than as a one-size-fits-all trading policy.
+
+\subsection{Proposed Strategy vs Alternatives (Latest Run)}
+Using Table~\ref{tab:table12_strategy_performance}, the proposed Cost + Interval strategy returns are:
+\begin{itemize}
+\item GLEN.L: 135.08\% (vs Buy \& Hold: 59.91\%)
+\item BHP.AX: 107.21\% (vs Buy \& Hold: 25.63\%)
+\item RIO.AX: 54.80\% (vs Buy \& Hold: 32.22\%)
+\item FCX: 94.83\% (vs Buy \& Hold: 14.84\%)
+\item ALB: 201.28\% (vs Buy \& Hold: 95.58\%)
+\item 2899.HK: 75.09\% (vs Buy \& Hold: 14.40\%)
+\item 002460.SZ: 687.32\% (vs Buy \& Hold: 31.06\%)
+\item AAL.L: 192.24\% (vs Buy \& Hold: 10.87\%)
+\end{itemize}
+
+Interpretation: the proposed strategy now outperforms Buy \& Hold on 8/8 stocks in this sample. The largest gains appear where directional persistence is high (for example 002460.SZ and AAL.L), while even lower-volatility names maintain clear excess return over passive holding.
+
+\section{Assumptions, Caveats, and Reproducibility}
+\begin{itemize}
+\item Targets are the eight company close-price series from the provided Excel stock sheet.
+\item Forecast/trading backtests are conditional on data availability and alignment across sources.
+\item OHLC enrichment for company-level predictors uses Yahoo Finance; source coverage can vary by ticker/date.
+\item Absolute metric scale differs across stock targets due to level scale differences.
+\item Strategy conclusions should be interpreted jointly with drawdown and turnover, not return alone.
+\end{itemize}
+
+\end{document}

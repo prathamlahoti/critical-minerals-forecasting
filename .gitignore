@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large files (optional)
+*.xlsx
+*.xls
+*.csv
+lowres/
+
+# Model artifacts (if too large)
+*.pth
+*.pkl
+*.joblib
+
+# Temporary files
+*.tmp
+*.log
+
+# macOS
+.AppleDouble
+.LSOverride
